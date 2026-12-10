@@ -1,0 +1,1953 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bé Khéo Tay – Tạo Hình Từ Thiên Nhiên</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-sky-top: #7dd3fc;
+      --bg-sky-bottom: #e0f2fe;
+      --grass-light: #86efac;
+      --grass-mid: #4ade80;
+      --grass-dark: #16a34a;
+      --wood-light: #fef3c7;
+      --wood-border: #d97706;
+      --wood-shadow: #92400e;
+      --primary-orange: #f97316;
+      --primary-green: #22c55e;
+      --primary-blue: #0ea5e9;
+      --primary-pink: #ec4899;
+      --text-dark: #1e293b;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #1e3a2f 0%, #0f172a 100%);
+      font-family: 'Nunito', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Khung sân khấu tỉ lệ 16:9 co giãn thông minh theo mọi kích thước màn hình */
+    #stage-wrapper {
+      position: relative;
+      width: 1280px;
+      height: 720px;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55), 0 0 0 8px rgba(255, 255, 255, 0.25);
+      background: linear-gradient(180deg, #60c5f8 0%, #bae6fd 42%, #86efac 43%, #4ade80 75%, #22c55e 100%);
+      transform-origin: center center;
+    }
+
+    /* Trang trí khu vườn thiên nhiên 3D */
+    .sun-glow {
+      position: absolute;
+      top: -45px;
+      right: 40px;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fef08a 0%, #fde047 45%, rgba(253, 224, 71, 0) 75%);
+      animation: pulseSun 4s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes pulseSun {
+      0%, 100% { transform: scale(1); opacity: 0.92; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 50px;
+      filter: drop-shadow(0 6px 8px rgba(14, 116, 144, 0.12));
+      pointer-events: none;
+    }
+    .cloud::before, .cloud::after {
+      content: '';
+      position: absolute;
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 50%;
+    }
+    .cloud-1 { width: 130px; height: 42px; top: 24px; left: 90px; animation: floatCloud 28s linear infinite; }
+    .cloud-1::before { width: 58px; height: 58px; top: -26px; left: 18px; }
+    .cloud-1::after { width: 44px; height: 44px; top: -18px; left: 66px; }
+
+    .cloud-2 { width: 105px; height: 34px; top: 55px; left: 680px; animation: floatCloud 34s linear infinite reverse; }
+    .cloud-2::before { width: 46px; height: 46px; top: -22px; left: 16px; }
+    .cloud-2::after { width: 36px; height: 36px; top: -15px; left: 52px; }
+
+    @keyframes floatCloud {
+      0% { transform: translateX(-25px); }
+      50% { transform: translateX(35px); }
+      100% { transform: translateX(-25px); }
+    }
+
+    .hill-back {
+      position: absolute;
+      bottom: 240px;
+      left: -80px;
+      width: 750px;
+      height: 220px;
+      background: linear-gradient(180deg, #86efac 0%, #4ade80 100%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .hill-back-right {
+      position: absolute;
+      bottom: 230px;
+      right: -100px;
+      width: 780px;
+      height: 240px;
+      background: linear-gradient(180deg, #a7f3d0 0%, #34d399 100%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    /* Thanh tiêu đề phía trên */
+    header.game-header {
+      position: relative;
+      z-index: 20;
+      height: 78px;
+      padding: 8px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title-banner {
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+      border: 4px solid #f59e0b;
+      box-shadow: 0 6px 0 #b45309, 0 10px 20px rgba(0, 0, 0, 0.18);
+      border-radius: 24px;
+      padding: 5px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .title-banner h1 {
+      margin: 0;
+      font-family: 'Baloo 2', cursive;
+      font-size: 25px;
+      line-height: 1.1;
+      font-weight: 800;
+      color: #c2410c;
+      text-shadow: 0 2px 0 #fde68a;
+      letter-spacing: 0.4px;
+    }
+
+    .title-banner .subtitle {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #15803d;
+      background: #dcfce7;
+      padding: 1px 12px;
+      border-radius: 12px;
+      margin-top: 2px;
+    }
+
+    /* Bảng sao thưởng & Nút điều khiển trên */
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .star-scoreboard {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(180deg, #ffffff 0%, #fef9c3 100%);
+      border: 3px solid #eab308;
+      box-shadow: 0 5px 0 #a16207;
+      border-radius: 20px;
+      padding: 6px 14px;
+    }
+
+    .star-slot {
+      width: 30px;
+      height: 30px;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .star-slot.earned {
+      transform: scale(1.18) rotate(8deg);
+      filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.9));
+    }
+
+    .icon-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 16px;
+      border: 3px solid #fff;
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      box-shadow: 0 5px 0 #0369a1;
+      color: white;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .icon-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #0369a1;
+    }
+    .icon-btn.muted {
+      background: linear-gradient(180deg, #94a3b8 0%, #64748b 100%);
+      box-shadow: 0 5px 0 #475569;
+    }
+
+    /* Khu vực chơi chính 2 cột */
+    main.game-workspace {
+      position: relative;
+      z-index: 15;
+      height: 562px;
+      padding: 4px 20px 8px 20px;
+      display: grid;
+      grid-template-columns: 365px 1fr;
+      gap: 18px;
+    }
+
+    /* CỘT TRÁI: KHO NGUYÊN VẬT LIỆU */
+    .left-panel {
+      background: linear-gradient(180deg, rgba(255, 251, 235, 0.95) 0%, rgba(254, 243, 199, 0.96) 100%);
+      border: 4px solid #d97706;
+      box-shadow: 0 8px 0 #92400e, 0 14px 25px rgba(0, 0, 0, 0.2);
+      border-radius: 26px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .panel-badge {
+      align-self: center;
+      background: linear-gradient(180deg, #f97316 0%, #ea580c 100%);
+      color: #fff;
+      font-family: 'Baloo 2', cursive;
+      font-size: 17px;
+      font-weight: 800;
+      padding: 2px 18px;
+      border-radius: 16px;
+      box-shadow: 0 3px 0 #9a3412;
+      margin-bottom: 4px;
+    }
+
+    .baskets-container {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex: 1;
+      justify-content: space-around;
+    }
+
+    /* Từng chiếc giỏ mây tre đan 3D */
+    .basket-card {
+      position: relative;
+      background: linear-gradient(180deg, #fff7ed 0%, #ffedd5 100%);
+      border: 3px solid #fb923c;
+      border-radius: 20px;
+      padding: 6px 10px 8px 10px;
+      box-shadow: inset 0 -6px 12px rgba(234, 88, 12, 0.14), 0 4px 0 #ea580c;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .basket-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .basket-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: #9a3412;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .basket-hint {
+      font-size: 11px;
+      font-weight: 800;
+      color: #15803d;
+      background: #dcfce7;
+      padding: 1px 8px;
+      border-radius: 10px;
+    }
+
+    /* Lòng giỏ mây đan */
+    .basket-tray {
+      position: relative;
+      height: 158px;
+      border-radius: 18px 18px 28px 28px;
+      background:
+        repeating-linear-gradient(45deg, rgba(180, 83, 9, 0.14) 0px, rgba(180, 83, 9, 0.14) 6px, transparent 6px, transparent 12px),
+        repeating-linear-gradient(-45deg, rgba(146, 64, 14, 0.14) 0px, rgba(146, 64, 14, 0.14) 6px, transparent 6px, transparent 12px),
+        linear-gradient(180deg, #fde68a 0%, #f59e0b 65%, #d97706 100%);
+      border: 3px solid #b45309;
+      box-shadow: inset 0 8px 14px rgba(120, 53, 15, 0.35), 0 3px 0 #92400e;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-around;
+      padding: 8px 8px;
+      gap: 4px;
+    }
+
+    /* Các vật liệu mẫu nằm trong giỏ */
+    .source-item {
+      cursor: grab;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3px;
+      border-radius: 12px;
+      position: relative;
+    }
+
+    .source-item:hover {
+      transform: scale(1.16) translateY(-4px);
+      background: rgba(255, 255, 255, 0.45);
+    }
+
+    .source-item:active {
+      cursor: grabbing;
+      transform: scale(1.05);
+    }
+
+    .source-item svg {
+      filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.25));
+      pointer-events: none;
+    }
+
+    .source-label {
+      font-size: 10px;
+      font-weight: 800;
+      color: #78350f;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 0 5px;
+      border-radius: 6px;
+      margin-top: 2px;
+      pointer-events: none;
+    }
+
+    /* CỘT PHẢI: KHU VỰC BÉ THỎA SỨC SÁNG TẠO */
+    .right-panel {
+      position: relative;
+      background: linear-gradient(180deg, #fefce8 0%, #fef9c3 55%, #ecfccb 100%);
+      border: 5px solid #65a30d;
+      box-shadow: 0 8px 0 #3f6212, 0 16px 30px rgba(0, 0, 0, 0.22), inset 0 0 28px rgba(163, 230, 53, 0.28);
+      border-radius: 28px;
+      overflow: hidden;
+    }
+
+    /* Hoa văn cỏ & chấm bi nhẹ trên bảng sáng tạo */
+    .canvas-bg-pattern {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(#bef264 1.5px, transparent 1.5px);
+      background-size: 26px 26px;
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .canvas-top-bar {
+      position: absolute;
+      top: 10px;
+      left: 16px;
+      right: 16px;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .canvas-badge {
+      background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+      color: white;
+      font-family: 'Baloo 2', cursive;
+      font-size: 17px;
+      font-weight: 800;
+      padding: 2px 18px;
+      border-radius: 16px;
+      box-shadow: 0 3px 0 #15803d;
+    }
+
+    .free-play-note {
+      background: rgba(255, 255, 255, 0.9);
+      border: 2px solid #84cc16;
+      color: #3f6212;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 3px 12px;
+      border-radius: 14px;
+    }
+
+    /* SVG chứa 4 hình mẫu nét đứt */
+    #shapes-guide-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .shape-guide {
+      fill: rgba(255, 255, 255, 0.35);
+      stroke: #64748b;
+      stroke-width: 4.5;
+      stroke-dasharray: 12 9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: all 0.4s ease;
+    }
+
+    .shape-label-bg {
+      fill: rgba(255, 255, 255, 0.88);
+      stroke: #cbd5e1;
+      stroke-width: 2;
+    }
+
+    .shape-label-text {
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px;
+      font-weight: 900;
+      fill: #475569;
+      text-anchor: middle;
+    }
+
+    .shape-sub-text {
+      font-family: 'Nunito', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      fill: #64748b;
+      text-anchor: middle;
+    }
+
+    /* Hiệu ứng phát sáng rực rỡ khi hình hoàn thành */
+    .shape-group.completed .shape-guide {
+      fill: rgba(254, 240, 138, 0.42);
+      stroke: #f59e0b;
+      stroke-width: 6;
+      stroke-dasharray: none;
+      filter: drop-shadow(0 0 14px rgba(250, 204, 21, 0.95));
+      animation: glowShape 1.6s ease-in-out infinite alternate;
+    }
+
+    .shape-group.completed .shape-label-bg {
+      fill: #fef08a;
+      stroke: #f59e0b;
+    }
+
+    .shape-group.completed .shape-label-text {
+      fill: #b45309;
+    }
+
+    @keyframes glowShape {
+      0% { filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.8)); }
+      100% { filter: drop-shadow(0 0 20px rgba(249, 115, 22, 1)); }
+    }
+
+    /* Lớp chứa các vật liệu bé đã kéo thả lên bảng */
+    #placed-items-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+    }
+
+    .placed-item {
+      position: absolute;
+      cursor: grab;
+      transform-origin: center center;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .placed-item:hover {
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.3));
+      z-index: 25 !important;
+    }
+
+    .placed-item.dragging {
+      cursor: grabbing;
+      z-index: 100 !important;
+      transition: none;
+      filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.35));
+    }
+
+    .placed-item svg {
+      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.25));
+      pointer-events: none;
+    }
+
+    /* Hiệu ứng nổi bật giỏ bên trái khi bé kéo vật liệu trả lại để xóa */
+    .left-panel.return-hover {
+      box-shadow: 0 8px 0 #92400e, 0 0 0 6px #fb7185, 0 18px 32px rgba(225, 29, 72, 0.35);
+      transform: scale(1.01);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    /* THANH ĐIỀU KHIỂN DƯỚI CÙNG & NHÂN VẬT BẠN THỎ */
+    footer.game-footer {
+      position: relative;
+      z-index: 30;
+      height: 80px;
+      padding: 0 22px 8px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Nhân vật Bạn Thỏ Hoạt Hình 3D ở góc trái dưới */
+    .bunny-mascot-box {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      margin-top: -42px;
+    }
+
+    .bunny-avatar {
+      width: 112px;
+      height: 118px;
+      cursor: pointer;
+      filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.25));
+      animation: bunnyIdle 2.8s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+
+    .bunny-avatar.happy {
+      animation: bunnyJump 0.55s ease-in-out 3;
+    }
+
+    @keyframes bunnyIdle {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(1.5deg); }
+    }
+
+    @keyframes bunnyJump {
+      0%, 100% { transform: translateY(0) scale(1); }
+      45% { transform: translateY(-16px) scale(1.06); }
+    }
+
+    .speech-bubble {
+      position: relative;
+      max-width: 470px;
+      min-width: 340px;
+      background: #ffffff;
+      border: 4px solid #f472b6;
+      box-shadow: 0 6px 0 #db2777, 0 10px 20px rgba(0, 0, 0, 0.16);
+      border-radius: 22px;
+      padding: 9px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .speech-bubble::before {
+      content: '';
+      position: absolute;
+      left: -16px;
+      bottom: 18px;
+      border-width: 10px 16px 10px 0;
+      border-style: solid;
+      border-color: transparent #f472b6 transparent transparent;
+    }
+
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      left: -10px;
+      bottom: 20px;
+      border-width: 8px 13px 8px 0;
+      border-style: solid;
+      border-color: transparent #ffffff transparent transparent;
+    }
+
+    #bunny-message {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #1e293b;
+      line-height: 1.3;
+    }
+
+    /* Nhóm nút hành động lớn cho trẻ */
+    .action-buttons {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .game-btn {
+      border: 4px solid #ffffff;
+      border-radius: 22px;
+      padding: 10px 20px;
+      font-family: 'Baloo 2', cursive;
+      font-size: 19px;
+      font-weight: 800;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      letter-spacing: 0.3px;
+    }
+
+    .game-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .game-btn:active {
+      transform: translateY(4px);
+    }
+
+    .btn-check {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      box-shadow: 0 6px 0 #0369a1, 0 10px 18px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-reset {
+      background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
+      box-shadow: 0 6px 0 #9a3412, 0 10px 18px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-finish {
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+      box-shadow: 0 6px 0 #15803d, 0 10px 18px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Vật thể đang được kéo theo con trỏ/ngón tay */
+    #drag-ghost {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      display: none;
+      transform: translate(-50%, -50%) scale(1.15);
+      filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.35));
+    }
+
+    /* Hiệu ứng hạt lấp lánh / pháo hoa */
+    #effects-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      overflow: hidden;
+    }
+
+    .sparkle-particle {
+      position: absolute;
+      font-size: 24px;
+      animation: sparklePop 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes sparklePop {
+      0% { transform: translate(0, 0) scale(0.3) rotate(0deg); opacity: 1; }
+      70% { opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(1.3) rotate(220deg); opacity: 0; }
+    }
+
+    /* MÀN HÌNH PHỦ (MỞ ĐẦU, HƯỚNG DẪN, TỔNG KẾT HOÀN THÀNH) */
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .modal-overlay.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+      border: 6px solid #f59e0b;
+      box-shadow: 0 12px 0 #b45309, 0 25px 50px rgba(0, 0, 0, 0.45);
+      border-radius: 34px;
+      padding: 28px 36px;
+      max-width: 720px;
+      width: 100%;
+      text-align: center;
+      position: relative;
+      animation: popModal 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popModal {
+      0% { transform: scale(0.75); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-title {
+      font-family: 'Baloo 2', cursive;
+      font-size: 34px;
+      font-weight: 800;
+      color: #c2410c;
+      margin: 4px 0 8px 0;
+      line-height: 1.15;
+    }
+
+    .modal-subtitle {
+      font-size: 19px;
+      font-weight: 800;
+      color: #15803d;
+      background: #dcfce7;
+      display: inline-block;
+      padding: 4px 20px;
+      border-radius: 18px;
+      margin-bottom: 16px;
+    }
+
+    .modal-desc {
+      font-size: 17px;
+      font-weight: 700;
+      color: #334155;
+      line-height: 1.5;
+      margin: 10px 0 22px 0;
+    }
+
+    .btn-start-big {
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+      border: 5px solid #ffffff;
+      box-shadow: 0 8px 0 #15803d, 0 15px 25px rgba(0, 0, 0, 0.25);
+      border-radius: 28px;
+      padding: 14px 44px;
+      font-family: 'Baloo 2', cursive;
+      font-size: 28px;
+      font-weight: 800;
+      color: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.15s ease;
+    }
+
+    .btn-start-big:hover {
+      transform: scale(1.05);
+    }
+
+    .btn-start-big:active {
+      transform: translateY(4px) scale(0.98);
+    }
+
+    /* Hộp thông báo xác nhận Làm Lại thân thiện (không dùng confirm() trình duyệt) */
+    .confirm-actions {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .summary-stats {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin: 16px 0 22px 0;
+    }
+
+    .stat-pill {
+      background: #ffffff;
+      border: 3px solid #fbbf24;
+      border-radius: 22px;
+      padding: 12px 22px;
+      box-shadow: 0 5px 0 #d97706;
+    }
+
+    .stat-value {
+      font-family: 'Baloo 2', cursive;
+      font-size: 32px;
+      font-weight: 800;
+      color: #ea580c;
+      line-height: 1;
+    }
+
+    .stat-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: #475569;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Vật thể bay theo tay khi bé kéo thả -->
+  <div id="drag-ghost"></div>
+
+  <!-- Khung Sân Khấu 16:9 -->
+  <div id="stage-wrapper">
+    <!-- Bối cảnh khu vườn thiên nhiên -->
+    <div class="sun-glow"></div>
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="hill-back"></div>
+    <div class="hill-back-right"></div>
+
+    <!-- Lớp hiệu ứng pháo hoa / ngôi sao lấp lánh -->
+    <div id="effects-layer"></div>
+
+    <!-- HEADER TIÊU ĐỀ -->
+    <header class="game-header">
+      <div style="width: 150px; display: flex; align-items: center; gap: 8px;">
+        <span style="background:#fff; border:3px solid #22c55e; border-radius:16px; padding:4px 12px; font-weight:900; color:#15803d; font-size:14px; box-shadow:0 4px 0 #15803d;">
+          🌱 SLIDE 1
+        </span>
+      </div>
+
+      <div class="title-banner">
+        <h1>BÉ KHÉO TAY – TẠO HÌNH TỪ THIÊN NHIÊN</h1>
+        <div class="subtitle">✨ Bé sáng tạo từ những nguyên vật liệu ✨</div>
+      </div>
+
+      <div class="top-controls">
+        <!-- Bảng 4 Ngôi Sao Thưởng -->
+        <div class="star-scoreboard" title="Ngôi sao khen thưởng của bé">
+          <svg class="star-slot" id="star-badge-circle" viewBox="0 0 36 36">
+            <path d="M18 3l4.6 9.3 10.3 1.5-7.4 7.2 1.8 10.2L18 26.4l-9.3 4.8 1.8-10.2-7.4-7.2 10.3-1.5z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+          </svg>
+          <svg class="star-slot" id="star-badge-square" viewBox="0 0 36 36">
+            <path d="M18 3l4.6 9.3 10.3 1.5-7.4 7.2 1.8 10.2L18 26.4l-9.3 4.8 1.8-10.2-7.4-7.2 10.3-1.5z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+          </svg>
+          <svg class="star-slot" id="star-badge-triangle" viewBox="0 0 36 36">
+            <path d="M18 3l4.6 9.3 10.3 1.5-7.4 7.2 1.8 10.2L18 26.4l-9.3 4.8 1.8-10.2-7.4-7.2 10.3-1.5z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+          </svg>
+          <svg class="star-slot" id="star-badge-rect" viewBox="0 0 36 36">
+            <path d="M18 3l4.6 9.3 10.3 1.5-7.4 7.2 1.8 10.2L18 26.4l-9.3 4.8 1.8-10.2-7.4-7.2 10.3-1.5z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+          </svg>
+        </div>
+
+        <button class="icon-btn" id="btn-sound" title="Bật / Tắt âm thanh" aria-label="Âm thanh">🔊</button>
+        <button class="icon-btn" id="btn-help" title="Hướng dẫn cách chơi" aria-label="Hướng dẫn">❓</button>
+      </div>
+    </header>
+
+    <!-- KHU VỰC CHƠI CHÍNH -->
+    <main class="game-workspace">
+      <!-- BÊN TRÁI: KHO NGUYÊN VẬT LIỆU -->
+      <section class="left-panel" id="left-baskets-panel" aria-label="Kho nguyên vật liệu">
+        <div class="panel-badge">🧺 KHO NGUYÊN VẬT LIỆU</div>
+
+        <div class="baskets-container">
+          <!-- GIỎ 1: HOA & CÁNH HOA -->
+          <div class="basket-card">
+            <div class="basket-header">
+              <span class="basket-title">🌸 Giỏ 1: Hoa & Cánh hoa</span>
+              <span class="basket-hint">Xếp Tròn / Vuông</span>
+            </div>
+            <div class="basket-tray" id="basket-flowers">
+              <!-- Hoa đỏ -->
+              <div class="source-item" data-type="flower-red" data-category="flower">
+                <svg width="50" height="50" viewBox="0 0 50 50">
+                  <g transform="translate(25,25)">
+                    <circle cx="0" cy="-13" r="9" fill="#ef4444"/>
+                    <circle cx="12" cy="-4" r="9" fill="#dc2626"/>
+                    <circle cx="8" cy="11" r="9" fill="#ef4444"/>
+                    <circle cx="-8" cy="11" r="9" fill="#dc2626"/>
+                    <circle cx="-12" cy="-4" r="9" fill="#ef4444"/>
+                    <circle cx="0" cy="0" r="7" fill="#facc15"/>
+                    <circle cx="-2" cy="-2" r="2" fill="#fef08a"/>
+                  </g>
+                </svg>
+                <span class="source-label">Hoa đỏ</span>
+              </div>
+
+              <!-- Hoa vàng -->
+              <div class="source-item" data-type="flower-yellow" data-category="flower">
+                <svg width="50" height="50" viewBox="0 0 50 50">
+                  <g transform="translate(25,25)">
+                    <ellipse cx="0" cy="-13" rx="6" ry="10" fill="#facc15"/>
+                    <ellipse cx="12" cy="-4" rx="6" ry="10" transform="rotate(72 12 -4)" fill="#eab308"/>
+                    <ellipse cx="8" cy="11" rx="6" ry="10" transform="rotate(144 8 11)" fill="#facc15"/>
+                    <ellipse cx="-8" cy="11" rx="6" ry="10" transform="rotate(216 -8 11)" fill="#eab308"/>
+                    <ellipse cx="-12" cy="-4" rx="6" ry="10" transform="rotate(288 -12 -4)" fill="#facc15"/>
+                    <circle cx="0" cy="0" r="7" fill="#b45309"/>
+                    <circle cx="-2" cy="-2" r="2" fill="#fde68a"/>
+                  </g>
+                </svg>
+                <span class="source-label">Hoa vàng</span>
+              </div>
+
+              <!-- Hoa hồng -->
+              <div class="source-item" data-type="flower-pink" data-category="flower">
+                <svg width="50" height="50" viewBox="0 0 50 50">
+                  <g transform="translate(25,25)">
+                    <circle cx="0" cy="-12" r="9" fill="#f472b6"/>
+                    <circle cx="12" cy="-3" r="9" fill="#ec4899"/>
+                    <circle cx="7" cy="11" r="9" fill="#f472b6"/>
+                    <circle cx="-7" cy="11" r="9" fill="#ec4899"/>
+                    <circle cx="-12" cy="-3" r="9" fill="#f472b6"/>
+                    <circle cx="0" cy="0" r="6.5" fill="#fef08a"/>
+                  </g>
+                </svg>
+                <span class="source-label">Hoa hồng</span>
+              </div>
+
+              <!-- Hoa tím -->
+              <div class="source-item" data-type="flower-purple" data-category="flower">
+                <svg width="50" height="50" viewBox="0 0 50 50">
+                  <g transform="translate(25,25)">
+                    <circle cx="0" cy="-12" r="8.5" fill="#c084fc"/>
+                    <circle cx="12" cy="-3" r="8.5" fill="#a855f7"/>
+                    <circle cx="7" cy="11" r="8.5" fill="#c084fc"/>
+                    <circle cx="-7" cy="11" r="8.5" fill="#a855f7"/>
+                    <circle cx="-12" cy="-3" r="8.5" fill="#c084fc"/>
+                    <circle cx="0" cy="0" r="6.5" fill="#fde047"/>
+                  </g>
+                </svg>
+                <span class="source-label">Hoa tím</span>
+              </div>
+
+              <!-- Cánh hoa hồng đào -->
+              <div class="source-item" data-type="petal-pink" data-category="flower">
+                <svg width="46" height="50" viewBox="0 0 44 50">
+                  <path d="M22 6 C35 14, 38 32, 22 44 C6 32, 9 14, 22 6 Z" fill="#fb7185" stroke="#e11d48" stroke-width="2"/>
+                  <path d="M22 10 C28 18, 28 30, 22 40" fill="none" stroke="#fecdd3" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <span class="source-label">Cánh hoa</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- GIỎ 2: CÀNH CÂY NHỎ KHÔ -->
+          <div class="basket-card">
+            <div class="basket-header">
+              <span class="basket-title">🌿 Giỏ 2: Cành cây khô</span>
+              <span class="basket-hint">Tam Giác / Chữ Nhật / Vuông</span>
+            </div>
+            <div class="basket-tray" id="basket-twigs">
+              <!-- Cành ngắn -->
+              <div class="source-item" data-type="twig-short" data-category="twig">
+                <svg width="92" height="46" viewBox="0 0 90 40">
+                  <rect x="8" y="15" width="74" height="10" rx="5" fill="#92400e" stroke="#451a03" stroke-width="2"/>
+                  <line x1="22" y1="18" x2="40" y2="18" stroke="#d97706" stroke-width="2" stroke-linecap="round"/>
+                  <circle cx="58" cy="20" r="2.2" fill="#451a03"/>
+                </svg>
+                <span class="source-label">Cành ngắn</span>
+              </div>
+
+              <!-- Cành vừa -->
+              <div class="source-item" data-type="twig-medium" data-category="twig">
+                <svg width="114" height="46" viewBox="0 0 115 40">
+                  <rect x="6" y="15" width="103" height="10" rx="5" fill="#78350f" stroke="#451a03" stroke-width="2"/>
+                  <path d="M68 15 L77 8" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="20" y1="18" x2="48" y2="18" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <span class="source-label">Cành vừa</span>
+              </div>
+
+              <!-- Cành dài -->
+              <div class="source-item" data-type="twig-long" data-category="twig">
+                <svg width="136" height="46" viewBox="0 0 140 40">
+                  <rect x="5" y="15" width="130" height="10" rx="5" fill="#854d0e" stroke="#422006" stroke-width="2"/>
+                  <path d="M40 25 L49 32" stroke="#854d0e" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="25" y1="18" x2="85" y2="18" stroke="#ca8a04" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <span class="source-label">Cành dài</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BÊN PHẢI: KHU VỰC BÉ THỎA SỨC SÁNG TẠO -->
+      <section class="right-panel" id="creative-canvas" aria-label="Khu vực sáng tạo">
+        <div class="canvas-bg-pattern"></div>
+
+        <div class="canvas-top-bar">
+          <div class="canvas-badge">🎨 BÉ THỎA SỨC SÁNG TẠO</div>
+          <div class="free-play-note">💡 Kéo hoa, cành cây vào hình nét đứt • Chạm nhẹ vào hình để tự xoay!</div>
+        </div>
+
+        <!-- 4 HÌNH MẪU NÉT ĐỨT -->
+        <svg id="shapes-guide-svg" viewBox="0 0 857 550" preserveAspectRatio="none">
+          <!-- 1. HÌNH TRÒN (Góc trên trái) -->
+          <g class="shape-group" id="guide-circle">
+            <circle class="shape-guide" cx="215" cy="168" r="84" />
+            <rect class="shape-label-bg" x="155" y="146" width="120" height="44" rx="12" />
+            <text class="shape-label-text" x="215" y="165">HÌNH TRÒN</text>
+            <text class="shape-sub-text" x="215" y="182">(Xếp hoa / cánh hoa)</text>
+          </g>
+
+          <!-- 2. HÌNH VUÔNG (Góc trên phải) -->
+          <g class="shape-group" id="guide-square">
+            <rect class="shape-guide" x="515" y="88" width="160" height="160" rx="8" />
+            <rect class="shape-label-bg" x="535" y="146" width="120" height="44" rx="12" />
+            <text class="shape-label-text" x="595" y="165">HÌNH VUÔNG</text>
+            <text class="shape-sub-text" x="595" y="182">(Xếp hoa / cành cây)</text>
+          </g>
+
+          <!-- 3. HÌNH TAM GIÁC (Góc dưới trái) -->
+          <g class="shape-group" id="guide-triangle">
+            <polygon class="shape-guide" points="215,310 115,478 315,478" />
+            <rect class="shape-label-bg" x="150" y="398" width="130" height="44" rx="12" />
+            <text class="shape-label-text" x="215" y="417">HÌNH TAM GIÁC</text>
+            <text class="shape-sub-text" x="215" y="434">(Xếp cành cây / hoa)</text>
+          </g>
+
+          <!-- 4. HÌNH CHỮ NHẬT (Góc dưới phải) -->
+          <g class="shape-group" id="guide-rect">
+            <rect class="shape-guide" x="465" y="325" width="250" height="145" rx="8" />
+            <rect class="shape-label-bg" x="520" y="376" width="140" height="44" rx="12" />
+            <text class="shape-label-text" x="590" y="395">HÌNH CHỮ NHẬT</text>
+            <text class="shape-sub-text" x="590" y="412">(Xếp cành cây / hoa)</text>
+          </g>
+        </svg>
+
+        <!-- Lớp chứa các vật liệu bé đặt lên -->
+        <div id="placed-items-layer"></div>
+      </section>
+    </main>
+
+    <!-- FOOTER: BẠN THỎ HƯỚNG DẪN & CÁC NÚT CHỨC NĂNG -->
+    <footer class="game-footer">
+      <div class="bunny-mascot-box">
+        <!-- Nhân vật Bạn Thỏ Hoạt Hình 3D SVG -->
+        <svg class="bunny-avatar" id="bunny-avatar" viewBox="0 0 140 150" title="Chạm vào bạn Thỏ để nghe hướng dẫn">
+          <defs>
+            <radialGradient id="bunnyFur" cx="45%" cy="35%" r="60%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="75%" stop-color="#f8fafc"/>
+              <stop offset="100%" stop-color="#e2e8f0"/>
+            </radialGradient>
+            <linearGradient id="earInner" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fda4af"/>
+              <stop offset="100%" stop-color="#f43f5e"/>
+            </linearGradient>
+            <linearGradient id="dressGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fb923c"/>
+              <stop offset="100%" stop-color="#ea580c"/>
+            </linearGradient>
+          </defs>
+          <!-- Tai trái -->
+          <g transform="rotate(-12 52 52)">
+            <ellipse cx="52" cy="30" rx="13" ry="32" fill="url(#bunnyFur)" stroke="#cbd5e1" stroke-width="2"/>
+            <ellipse cx="52" cy="32" rx="7" ry="23" fill="url(#earInner)"/>
+          </g>
+          <!-- Tai phải -->
+          <g transform="rotate(12 88 52)">
+            <ellipse cx="88" cy="30" rx="13" ry="32" fill="url(#bunnyFur)" stroke="#cbd5e1" stroke-width="2"/>
+            <ellipse cx="88" cy="32" rx="7" ry="23" fill="url(#earInner)"/>
+          </g>
+          <!-- Thân & Áo yếm -->
+          <ellipse cx="70" cy="122" rx="32" ry="25" fill="url(#dressGrad)" stroke="#c2410c" stroke-width="2"/>
+          <circle cx="58" cy="116" r="4" fill="#fef08a"/>
+          <circle cx="82" cy="116" r="4" fill="#fef08a"/>
+          <!-- Tay vẫy chào -->
+          <ellipse cx="35" cy="115" rx="11" ry="8" transform="rotate(-25 35 115)" fill="url(#bunnyFur)" stroke="#cbd5e1" stroke-width="2"/>
+          <ellipse cx="105" cy="115" rx="11" ry="8" transform="rotate(25 105 115)" fill="url(#bunnyFur)" stroke="#cbd5e1" stroke-width="2"/>
+          <!-- Đầu thỏ 3D -->
+          <ellipse cx="70" cy="76" rx="38" ry="33" fill="url(#bunnyFur)" stroke="#cbd5e1" stroke-width="2"/>
+          <!-- Má hồng -->
+          <ellipse cx="47" cy="83" rx="8" ry="5" fill="#fda4af" opacity="0.75"/>
+          <ellipse cx="93" cy="83" rx="8" ry="5" fill="#fda4af" opacity="0.75"/>
+          <!-- Mắt to long lanh -->
+          <circle cx="56" cy="72" r="6.5" fill="#1e293b"/>
+          <circle cx="54" cy="70" r="2.3" fill="#ffffff"/>
+          <circle cx="84" cy="72" r="6.5" fill="#1e293b"/>
+          <circle cx="82" cy="70" r="2.3" fill="#ffffff"/>
+          <!-- Mũi & Miệng cười -->
+          <ellipse cx="70" cy="81" rx="4.5" ry="3.2" fill="#fb7185"/>
+          <path d="M62 87 Q70 95 78 87" fill="none" stroke="#be123c" stroke-width="2.6" stroke-linecap="round"/>
+          <!-- Bông hoa nhỏ cài tai -->
+          <circle cx="94" cy="48" r="6" fill="#facc15"/>
+          <circle cx="94" cy="48" r="2.5" fill="#ef4444"/>
+        </svg>
+
+        <div class="speech-bubble">
+          <p id="bunny-message">Chào bé yêu! Con hãy kéo hoa và cành cây từ giỏ để xếp thành các hình thật đẹp nhé!</p>
+        </div>
+      </div>
+
+      <!-- CÁC NÚT CHỨC NĂNG -->
+      <div class="action-buttons">
+        <button class="game-btn btn-check" id="btn-check">
+          <span>🔍</span> KIỂM TRA
+        </button>
+        <button class="game-btn btn-reset" id="btn-reset">
+          <span>🔄</span> LÀM LẠI
+        </button>
+        <button class="game-btn btn-finish" id="btn-finish">
+          <span>🏆</span> HOÀN THÀNH
+        </button>
+      </div>
+    </footer>
+
+    <!-- MÀN HÌNH CHÀO MỪNG / BẮT ĐẦU -->
+    <div class="modal-overlay" id="start-modal">
+      <div class="modal-card">
+        <div style="font-size: 56px; line-height: 1;">🐰🌸🌿</div>
+        <h2 class="modal-title">BÉ KHÉO TAY – TẠO HÌNH TỪ THIÊN NHIÊN</h2>
+        <div class="modal-subtitle">Slide 1: Bé sáng tạo từ những nguyên vật liệu</div>
+        <p class="modal-desc">
+          Chào mừng các bé đến với khu vườn thiên nhiên kỳ thú!<br/>
+          Bé hãy dùng <b>hoa, cánh hoa</b> và <b>cành cây khô</b> để xếp thành <b>Hình tròn, Hình vuông, Hình tam giác, Hình chữ nhật</b> hoặc thỏa sức sáng tạo bức tranh của riêng mình nhé!
+        </p>
+        <button class="btn-start-big" id="btn-start-game">
+          <span>▶️</span> BẮT ĐẦU
+        </button>
+      </div>
+    </div>
+
+    <!-- MÀN HÌNH XÁC NHẬN LÀM LẠI -->
+    <div class="modal-overlay hidden" id="reset-modal">
+      <div class="modal-card" style="max-width: 520px;">
+        <div style="font-size: 52px;">🐰💭</div>
+        <h2 class="modal-title" style="font-size: 28px;">Bé muốn xếp lại từ đầu à?</h2>
+        <p class="modal-desc">Tất cả hoa và cành cây trên bảng sẽ được cất gọn vào giỏ để bé sáng tạo lại nhé!</p>
+        <div class="confirm-actions">
+          <button class="game-btn btn-reset" id="confirm-reset-yes">✅ ĐỒNG Ý LÀM LẠI</button>
+          <button class="game-btn btn-check" id="confirm-reset-no">❌ CHƠI TIẾP</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MÀN HÌNH TỔNG KẾT HOÀN THÀNH -->
+    <div class="modal-overlay hidden" id="finish-modal">
+      <div class="modal-card">
+        <div style="font-size: 60px; line-height: 1;">🎉🐰🏆✨</div>
+        <h2 class="modal-title" id="finish-title">HOAN HÔ BÉ KHÉO TAY!</h2>
+        <div class="modal-subtitle" id="finish-praise">Ôi! Bạn giỏi quá! Bạn đã tạo được bức tranh thật đẹp!</div>
+
+        <div class="summary-stats">
+          <div class="stat-pill">
+            <div class="stat-value" id="stat-shapes">0 / 4</div>
+            <div class="stat-name">Hình hoàn thành</div>
+          </div>
+          <div class="stat-pill">
+            <div class="stat-value" id="stat-stars">0 ⭐</div>
+            <div class="stat-name">Ngôi sao thưởng</div>
+          </div>
+          <div class="stat-pill">
+            <div class="stat-value" id="stat-items">0</div>
+            <div class="stat-name">Nguyên vật liệu đã dùng</div>
+          </div>
+        </div>
+
+        <p class="modal-desc" id="finish-note" style="margin-bottom: 18px;">
+          Con thật khéo tay và giàu trí tưởng tượng! Con có muốn sáng tạo thêm nữa không?
+        </p>
+
+        <div class="confirm-actions">
+          <button class="game-btn btn-finish" id="btn-continue-play">🎨 SÁNG TẠO TIẾP</button>
+          <button class="game-btn btn-reset" id="btn-play-again">🔄 CHƠI LẠI TỪ ĐẦU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MÀN HÌNH HƯỚNG DẪN -->
+    <div class="modal-overlay hidden" id="help-modal">
+      <div class="modal-card" style="max-width: 660px;">
+        <h2 class="modal-title" style="font-size: 28px;">📖 HƯỚNG DẪN BÉ CHƠI</h2>
+        <div style="text-align: left; font-size: 16px; font-weight: 700; color: #334155; line-height: 1.6; background: #fff; padding: 16px 20px; border-radius: 20px; border: 3px solid #fde68a; margin-bottom: 18px;">
+          <div>1️⃣ <b>Kéo & Thả:</b> Chạm giữ vào hoa, cánh hoa hoặc cành cây ở 2 chiếc giỏ bên trái và kéo sang bảng bên phải.</div>
+          <div>2️⃣ <b>Xếp hình:</b> Thử xếp dọc theo đường nét đứt của <b>Hình tròn, Hình vuông, Hình tam giác, Hình chữ nhật</b> hoặc sáng tạo tự do!</div>
+          <div>3️⃣ <b>Chạm để tự xoay & Cất gọn:</b> Chạm nhẹ vào hoa hoặc cành cây trên bảng để <b>tự động xoay góc</b>; kéo trả lại về phía giỏ bên trái nếu muốn cất đi.</div>
+          <div>4️⃣ <b>Nhận sao thưởng:</b> Khi xếp đủ viền một hình, hình sẽ phát sáng lấp lánh và bạn Thỏ tặng bé 1 ngôi sao!</div>
+        </div>
+        <button class="btn-start-big" id="btn-close-help" style="font-size: 22px; padding: 10px 32px;">👍 ĐÃ HIỂU RỒI</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * HỆ THỐNG CO GIÃN KHUNG HÌNH 16:9 TỰ ĐỘNG
+     */
+    const STAGE_WIDTH = 1280;
+    const STAGE_HEIGHT = 720;
+    const stageWrapper = document.getElementById('stage-wrapper');
+
+    function fitStageToScreen() {
+      const winW = window.innerWidth;
+      const winH = window.innerHeight;
+      const scale = Math.min(winW / STAGE_WIDTH, winH / STAGE_HEIGHT) * 0.985;
+      stageWrapper.style.transform = `scale(${scale})`;
+    }
+    window.addEventListener('resize', fitStageToScreen);
+    window.addEventListener('orientationchange', fitStageToScreen);
+    fitStageToScreen();
+
+    /**
+     * BỘ TẠO ÂM THANH & GIỌNG ĐỌC TIẾNG VIỆT (WEB AUDIO API + SPEECH SYNTHESIS)
+     */
+    class SoundManager {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playPop(freq = 520) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.45, now + 0.11);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      }
+
+      playClick() {
+        this.playPop(640);
+      }
+
+      playDelete() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(360, now);
+        osc.frequency.exponentialRampToValueAtTime(160, now + 0.16);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.18);
+      }
+
+      // Âm thanh vỗ tay + giai điệu chiến thắng lấp lánh
+      playApplauseAndSparkle() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        // 1. Giai điệu chuông vui nhộn (Đô - Mi - Sol - Đô cao)
+        const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+        notes.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          const t = now + idx * 0.09;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.24, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.46);
+        });
+
+        // 2. Tiếng vỗ tay rộn ràng mô phỏng bằng các xung nhiễu lọc băng tần
+        for (let i = 0; i < 16; i++) {
+          const clapTime = now + 0.05 + i * 0.095 + (Math.random() * 0.025);
+          const bufferSize = this.ctx.sampleRate * 0.07;
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let j = 0; j < bufferSize; j++) {
+            data[j] = (Math.random() * 2 - 1) * Math.exp(-j / (bufferSize * 0.35));
+          }
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = buffer;
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = 1100 + Math.random() * 500;
+          filter.Q.value = 1.2;
+
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.28, clapTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, clapTime + 0.065);
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          noise.start(clapTime);
+        }
+      }
+
+      speak(text) {
+        if (!this.enabled || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'vi-VN';
+          utter.rate = 1.02;
+          utter.pitch = 1.25; // Giọng cao dễ thương như bạn Thỏ
+          window.speechSynthesis.speak(utter);
+        } catch (e) {
+          // Bỏ qua nếu trình duyệt không hỗ trợ TTS tiếng Việt
+        }
+      }
+    }
+
+    const sound = new SoundManager();
+
+    /**
+     * KHO ĐỒ HỌA VECTOR CHO TỪNG LOẠI NGUYÊN VẬT LIỆU
+     */
+    const MATERIAL_TEMPLATES = {
+      'flower-red': {
+        w: 44, h: 44, category: 'flower',
+        svg: `<svg width="44" height="44" viewBox="0 0 50 50"><g transform="translate(25,25)"><circle cx="0" cy="-13" r="9" fill="#ef4444"/><circle cx="12" cy="-4" r="9" fill="#dc2626"/><circle cx="8" cy="11" r="9" fill="#ef4444"/><circle cx="-8" cy="11" r="9" fill="#dc2626"/><circle cx="-12" cy="-4" r="9" fill="#ef4444"/><circle cx="0" cy="0" r="7" fill="#facc15"/><circle cx="-2" cy="-2" r="2" fill="#fef08a"/></g></svg>`
+      },
+      'flower-yellow': {
+        w: 44, h: 44, category: 'flower',
+        svg: `<svg width="44" height="44" viewBox="0 0 50 50"><g transform="translate(25,25)"><ellipse cx="0" cy="-13" rx="6" ry="10" fill="#facc15"/><ellipse cx="12" cy="-4" rx="6" ry="10" transform="rotate(72 12 -4)" fill="#eab308"/><ellipse cx="8" cy="11" rx="6" ry="10" transform="rotate(144 8 11)" fill="#facc15"/><ellipse cx="-8" cy="11" rx="6" ry="10" transform="rotate(216 -8 11)" fill="#eab308"/><ellipse cx="-12" cy="-4" rx="6" ry="10" transform="rotate(288 -12 -4)" fill="#facc15"/><circle cx="0" cy="0" r="7" fill="#b45309"/><circle cx="-2" cy="-2" r="2" fill="#fde68a"/></g></svg>`
+      },
+      'flower-pink': {
+        w: 44, h: 44, category: 'flower',
+        svg: `<svg width="44" height="44" viewBox="0 0 50 50"><g transform="translate(25,25)"><circle cx="0" cy="-12" r="9" fill="#f472b6"/><circle cx="12" cy="-3" r="9" fill="#ec4899"/><circle cx="7" cy="11" r="9" fill="#f472b6"/><circle cx="-7" cy="11" r="9" fill="#ec4899"/><circle cx="-12" cy="-3" r="9" fill="#f472b6"/><circle cx="0" cy="0" r="6.5" fill="#fef08a"/></g></svg>`
+      },
+      'flower-purple': {
+        w: 44, h: 44, category: 'flower',
+        svg: `<svg width="44" height="44" viewBox="0 0 50 50"><g transform="translate(25,25)"><circle cx="0" cy="-12" r="8.5" fill="#c084fc"/><circle cx="12" cy="-3" r="8.5" fill="#a855f7"/><circle cx="7" cy="11" r="8.5" fill="#c084fc"/><circle cx="-7" cy="11" r="8.5" fill="#a855f7"/><circle cx="-12" cy="-3" r="8.5" fill="#c084fc"/><circle cx="0" cy="0" r="6.5" fill="#fde047"/></g></svg>`
+      },
+      'petal-pink': {
+        w: 36, h: 42, category: 'flower',
+        svg: `<svg width="36" height="42" viewBox="0 0 44 50"><path d="M22 6 C35 14, 38 32, 22 44 C6 32, 9 14, 22 6 Z" fill="#fb7185" stroke="#e11d48" stroke-width="2"/><path d="M22 10 C28 18, 28 30, 22 40" fill="none" stroke="#fecdd3" stroke-width="2" stroke-linecap="round"/></svg>`
+      },
+      'twig-short': {
+        w: 92, h: 34, category: 'twig',
+        svg: `<svg width="92" height="34" viewBox="0 0 90 40"><rect x="6" y="14" width="78" height="12" rx="6" fill="#92400e" stroke="#451a03" stroke-width="2"/><line x1="20" y1="18" x2="45" y2="18" stroke="#d97706" stroke-width="2" stroke-linecap="round"/><circle cx="62" cy="20" r="2.2" fill="#451a03"/></svg>`
+      },
+      'twig-medium': {
+        w: 136, h: 36, category: 'twig',
+        svg: `<svg width="136" height="36" viewBox="0 0 115 40"><rect x="4" y="14" width="107" height="12" rx="6" fill="#78350f" stroke="#451a03" stroke-width="2"/><path d="M68 14 L77 7" stroke="#78350f" stroke-width="4" stroke-linecap="round"/><line x1="20" y1="18" x2="52" y2="18" stroke="#b45309" stroke-width="2" stroke-linecap="round"/></svg>`
+      },
+      'twig-long': {
+        w: 195, h: 38, category: 'twig',
+        svg: `<svg width="195" height="38" viewBox="0 0 140 40"><rect x="4" y="14" width="132" height="12" rx="6" fill="#854d0e" stroke="#422006" stroke-width="2"/><path d="M40 26 L49 33" stroke="#854d0e" stroke-width="4" stroke-linecap="round"/><line x1="25" y1="18" x2="90" y2="18" stroke="#ca8a04" stroke-width="2" stroke-linecap="round"/></svg>`
+      }
+    };
+
+    /**
+     * TRẠNG THÁI TRÒ CHƠI & HÌNH HỌC MẪU
+     */
+    const creativeCanvas = document.getElementById('creative-canvas');
+    const leftBasketsPanel = document.getElementById('left-baskets-panel');
+    const placedLayer = document.getElementById('placed-items-layer');
+    const dragGhost = document.getElementById('drag-ghost');
+    const bunnyMessageEl = document.getElementById('bunny-message');
+    const bunnyAvatarEl = document.getElementById('bunny-avatar');
+
+    let placedItems = []; // { id, type, category, x, y, rotation, el }
+    let nextItemId = 1;
+
+    const completedShapes = {
+      circle: false,
+      square: false,
+      triangle: false,
+      rect: false
+    };
+
+    // Định nghĩa tọa độ 4 hình mẫu trong không gian 857 x 550 của SVG
+    const SHAPES_DEF = {
+      circle: {
+        name: 'Hình tròn',
+        cx: 215, cy: 168, r: 84,
+        requiredSamples: 8, // Số điểm kiểm tra dọc chu vi
+        badgeId: 'star-badge-circle',
+        guideId: 'guide-circle'
+      },
+      square: {
+        name: 'Hình vuông',
+        x: 515, y: 88, w: 160, h: 160,
+        requiredSamples: 8,
+        badgeId: 'star-badge-square',
+        guideId: 'guide-square'
+      },
+      triangle: {
+        name: 'Hình tam giác',
+        points: [
+          { x: 215, y: 310 },
+          { x: 115, y: 478 },
+          { x: 315, y: 478 }
+        ],
+        requiredSamples: 6,
+        badgeId: 'star-badge-triangle',
+        guideId: 'guide-triangle'
+      },
+      rect: {
+        name: 'Hình chữ nhật',
+        x: 465, y: 325, w: 250, h: 145,
+        requiredSamples: 8,
+        badgeId: 'star-badge-rect',
+        guideId: 'guide-rect'
+      }
+    };
+
+    /**
+     * CẬP NHẬT LỜI THOẠI & BIỂU CẢM BẠN THỎ
+     */
+    function setBunnySpeech(text, isHappy = false, speakOut = true) {
+      bunnyMessageEl.textContent = text;
+      if (isHappy) {
+        bunnyAvatarEl.classList.remove('happy');
+        void bunnyAvatarEl.offsetWidth;
+        bunnyAvatarEl.classList.add('happy');
+      }
+      if (speakOut) {
+        sound.speak(text);
+      }
+    }
+
+    /**
+     * HIỆU ỨNG PHÁO HOA / NGÔI SAO LẤP LÁNH
+     */
+    function spawnSparkles(centerX, centerY, count = 22) {
+      const effectsLayer = document.getElementById('effects-layer');
+      const icons = ['⭐', '✨', '🌟', '🌸', '💖'];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'sparkle-particle';
+        el.textContent = icons[Math.floor(Math.random() * icons.length)];
+        const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.4);
+        const dist = 50 + Math.random() * 130;
+        el.style.left = `${centerX}px`;
+        el.style.top = `${centerY}px`;
+        el.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+        el.style.setProperty('--dy', `${Math.sin(angle) * dist - 20}px`);
+        effectsLayer.appendChild(el);
+        setTimeout(() => el.remove(), 1150);
+      }
+    }
+
+    /**
+     * CHUYỂN ĐỔI TỌA ĐỘ MÀN HÌNH SANG TỌA ĐỘ CHUẨN CỦA BẢNG SÁNG TẠO (857 x 550)
+     */
+    function clientToCanvasCoords(clientX, clientY) {
+      const rect = creativeCanvas.getBoundingClientRect();
+      const normX = ((clientX - rect.left) / rect.width) * 857;
+      const normY = ((clientY - rect.top) / rect.height) * 550;
+      return { x: normX, y: normY, inside: clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom };
+    }
+
+    /**
+     * GỢI Ý GÓC XOAY THÔNG MINH CHO CÀNH CÂY KHI THẢ GẦN CẠNH TAM GIÁC / CHỮ NHẬT
+     */
+    function getSmartTwigRotation(x, y) {
+      // Cạnh trái tam giác: (215, 310) -> (115, 478) => góc ~ -59 độ
+      const dTriLeft = distToSegment({ x, y }, { x: 215, y: 310 }, { x: 115, y: 478 });
+      if (dTriLeft < 34) return -59;
+
+      // Cạnh phải tam giác: (215, 310) -> (315, 478) => góc ~ 59 độ
+      const dTriRight = distToSegment({ x, y }, { x: 215, y: 310 }, { x: 315, y: 478 });
+      if (dTriRight < 34) return 59;
+
+      // Cạnh đáy tam giác: (115, 478) -> (315, 478) => góc 0 độ
+      const dTriBottom = distToSegment({ x, y }, { x: 115, y: 478 }, { x: 315, y: 478 });
+      if (dTriBottom < 34) return 0;
+
+      // Cạnh trái / phải hình chữ nhật => góc 90 độ
+      const dRectLeft = distToSegment({ x, y }, { x: 465, y: 325 }, { x: 465, y: 470 });
+      const dRectRight = distToSegment({ x, y }, { x: 715, y: 325 }, { x: 715, y: 470 });
+      if (dRectLeft < 34 || dRectRight < 34) return 90;
+
+      // Cạnh trên / dưới hình chữ nhật => góc 0 độ
+      const dRectTop = distToSegment({ x, y }, { x: 465, y: 325 }, { x: 715, y: 325 });
+      const dRectBottom = distToSegment({ x, y }, { x: 465, y: 470 }, { x: 715, y: 470 });
+      if (dRectTop < 34 || dRectBottom < 34) return 0;
+
+      return 0;
+    }
+
+    /**
+     * TẠO VÀ QUẢN LÝ VẬT LIỆU ĐÃ ĐẶT TRÊN BẢNG SÁNG TẠO
+     */
+    function addPlacedItem(type, x, y, customRotation = null) {
+      const tpl = MATERIAL_TEMPLATES[type];
+      if (!tpl) return;
+
+      const rotation = customRotation !== null
+        ? customRotation
+        : (tpl.category === 'twig' ? getSmartTwigRotation(x, y) : (tpl.category === 'flower' ? Math.round((Math.random() - 0.5) * 30) : 0));
+
+      const id = nextItemId++;
+      const el = document.createElement('div');
+      el.className = 'placed-item';
+      el.dataset.id = id;
+      el.style.width = `${tpl.w}px`;
+      el.style.height = `${tpl.h}px`;
+      el.style.left = `${x - tpl.w / 2}px`;
+      el.style.top = `${y - tpl.h / 2}px`;
+      el.style.transform = `rotate(${rotation}deg)`;
+      el.innerHTML = tpl.svg;
+
+      const itemObj = { id, type, category: tpl.category, x, y, w: tpl.w, h: tpl.h, rotation, el };
+      placedItems.push(itemObj);
+      placedLayer.appendChild(el);
+
+      attachPlacedItemEvents(itemObj);
+      sound.playPop(540);
+      evaluateShapes(true);
+    }
+
+    function updatePlacedItemTransform(item, popBounce = false) {
+      item.el.style.left = `${item.x - item.w / 2}px`;
+      item.el.style.top = `${item.y - item.h / 2}px`;
+      item.el.style.transform = popBounce
+        ? `rotate(${item.rotation}deg) scale(1.16)`
+        : `rotate(${item.rotation}deg)`;
+
+      if (popBounce) {
+        setTimeout(() => {
+          if (item.el) {
+            item.el.style.transform = `rotate(${item.rotation}deg) scale(1)`;
+          }
+        }, 160);
+      }
+    }
+
+    function removeItemById(id) {
+      const idx = placedItems.findIndex(it => it.id === id);
+      if (idx === -1) return;
+      placedItems[idx].el.remove();
+      placedItems.splice(idx, 1);
+      sound.playDelete();
+      evaluateShapes(false);
+    }
+
+    /**
+     * SỰ KIỆN KÉO THẢ & CHẠM TỰ XOAY (POINTER EVENTS HỖ TRỢ CHUỘT + CẢM ỨNG)
+     */
+    let activeDrag = null; // { mode: 'new' | 'move', type?, item?, pointerId, startX?, startY?, moved? }
+
+    document.querySelectorAll('.source-item').forEach(srcEl => {
+      srcEl.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        sound.init();
+        const type = srcEl.dataset.type;
+        const tpl = MATERIAL_TEMPLATES[type];
+        if (!tpl) return;
+
+        activeDrag = {
+          mode: 'new',
+          type,
+          pointerId: e.pointerId
+        };
+
+        dragGhost.innerHTML = tpl.svg;
+        dragGhost.style.display = 'block';
+        dragGhost.style.left = `${e.clientX}px`;
+        dragGhost.style.top = `${e.clientY}px`;
+        sound.playPop(440);
+      });
+    });
+
+    function attachPlacedItemEvents(item) {
+      item.el.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        sound.init();
+        item.el.classList.add('dragging');
+
+        activeDrag = {
+          mode: 'move',
+          item,
+          pointerId: e.pointerId,
+          startX: e.clientX,
+          startY: e.clientY,
+          moved: false
+        };
+      });
+    }
+
+    window.addEventListener('pointermove', (e) => {
+      if (!activeDrag || e.pointerId !== activeDrag.pointerId) return;
+
+      if (activeDrag.mode === 'new') {
+        dragGhost.style.left = `${e.clientX}px`;
+        dragGhost.style.top = `${e.clientY}px`;
+      } else if (activeDrag.mode === 'move') {
+        const moveDist = Math.hypot(e.clientX - activeDrag.startX, e.clientY - activeDrag.startY);
+        if (moveDist > 6) {
+          activeDrag.moved = true;
+        }
+
+        if (activeDrag.moved) {
+          const coords = clientToCanvasCoords(e.clientX, e.clientY);
+          activeDrag.item.x = Math.max(-35, Math.min(837, coords.x));
+          activeDrag.item.y = Math.max(45, Math.min(530, coords.y));
+          updatePlacedItemTransform(activeDrag.item, false);
+
+          // Đánh dấu nổi bật khu vực giỏ bên trái khi bé kéo vật liệu trả về để cất đi
+          const leftRect = leftBasketsPanel.getBoundingClientRect();
+          const overBaskets = e.clientX <= leftRect.right;
+          leftBasketsPanel.classList.toggle('return-hover', overBaskets);
+        }
+      }
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      if (!activeDrag || e.pointerId !== activeDrag.pointerId) return;
+
+      if (activeDrag.mode === 'new') {
+        dragGhost.style.display = 'none';
+        const coords = clientToCanvasCoords(e.clientX, e.clientY);
+        if (coords.inside) {
+          const clampedX = Math.max(30, Math.min(827, coords.x));
+          const clampedY = Math.max(55, Math.min(520, coords.y));
+          addPlacedItem(activeDrag.type, clampedX, clampedY);
+        }
+      } else if (activeDrag.mode === 'move') {
+        activeDrag.item.el.classList.remove('dragging');
+        leftBasketsPanel.classList.remove('return-hover');
+
+        if (!activeDrag.moved) {
+          // Chạm/click nhẹ (không kéo): Tự động xoay thêm 30 độ mượt mà
+          activeDrag.item.rotation = (activeDrag.item.rotation + 30) % 360;
+          updatePlacedItemTransform(activeDrag.item, true);
+          sound.playPop(640);
+          evaluateShapes(true);
+        } else {
+          // Kiểm tra nếu kéo trả về khu vực giỏ bên trái thì tự động cất đi
+          const leftRect = leftBasketsPanel.getBoundingClientRect();
+          if (e.clientX <= leftRect.right) {
+            removeItemById(activeDrag.item.id);
+          } else {
+            // Giữ vật liệu gọn trong bảng sáng tạo
+            activeDrag.item.x = Math.max(25, Math.min(832, activeDrag.item.x));
+            activeDrag.item.y = Math.max(50, Math.min(525, activeDrag.item.y));
+            updatePlacedItemTransform(activeDrag.item, false);
+            evaluateShapes(true);
+          }
+        }
+      }
+
+      activeDrag = null;
+    });
+
+    /**
+     * THUẬT TOÁN NHẬN DIỆN HÌNH HỌC THÂN THIỆN CHO TRẺ MẦM NON
+     * Kiểm tra mức độ bao phủ dọc theo đường viền của 4 hình (Tròn, Vuông, Tam giác, Chữ nhật)
+     */
+    function distToSegment(p, v, w) {
+      const l2 = (v.x - w.x) ** 2 + (v.y - w.y) ** 2;
+      if (l2 === 0) return Math.hypot(p.x - v.x, p.y - v.y);
+      let t = ((p.x - v.x) * (w.x - v.x) + (p.y - v.y) * (w.y - v.y)) / l2;
+      t = Math.max(0, Math.min(1, t));
+      return Math.hypot(p.x - (v.x + t * (w.x - v.x)), p.y - (v.y + t * (w.y - v.y)));
+    }
+
+    // Lấy các điểm đại diện của một vật liệu (đặc biệt cành cây dài có 3 điểm: đầu, giữa, cuối)
+    function getItemCoveragePoints(item) {
+      if (item.category === 'twig') {
+        const halfLen = (item.w * 0.42);
+        const rad = (item.rotation * Math.PI) / 180;
+        const dx = Math.cos(rad) * halfLen;
+        const dy = Math.sin(rad) * halfLen;
+        return [
+          { x: item.x - dx, y: item.y - dy },
+          { x: item.x, y: item.y },
+          { x: item.x + dx, y: item.y + dy }
+        ];
+      }
+      return [{ x: item.x, y: item.y }];
+    }
+
+    // Tạo danh sách các điểm mốc trên viền từng hình để kiểm tra độ phủ
+    function getShapeSamplePoints(shapeKey) {
+      const samples = [];
+      if (shapeKey === 'circle') {
+        const { cx, cy, r } = SHAPES_DEF.circle;
+        for (let i = 0; i < 12; i++) {
+          const ang = (Math.PI * 2 * i) / 12;
+          samples.push({ x: cx + Math.cos(ang) * r, y: cy + Math.sin(ang) * r });
+        }
+      } else if (shapeKey === 'square') {
+        const { x, y, w, h } = SHAPES_DEF.square;
+        const pts = [
+          { x, y }, { x: x + w / 2, y }, { x: x + w, y },
+          { x: x + w, y: y + h / 2 }, { x: x + w, y: y + h },
+          { x: x + w / 2, y: y + h }, { x, y: y + h }, { x, y: y + h / 2 }
+        ];
+        samples.push(...pts);
+      } else if (shapeKey === 'triangle') {
+        const [p1, p2, p3] = SHAPES_DEF.triangle.points;
+        const edges = [[p1, p2], [p2, p3], [p3, p1]];
+        edges.forEach(([a, b]) => {
+          samples.push({ x: a.x, y: a.y });
+          samples.push({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+        });
+      } else if (shapeKey === 'rect') {
+        const { x, y, w, h } = SHAPES_DEF.rect;
+        const pts = [
+          { x, y }, { x: x + w * 0.33, y }, { x: x + w * 0.66, y }, { x: x + w, y },
+          { x: x + w, y: y + h / 2 }, { x: x + w, y: y + h },
+          { x: x + w * 0.66, y: y + h }, { x: x + w * 0.33, y: y + h }, { x, y: y + h },
+          { x, y: y + h / 2 }
+        ];
+        samples.push(...pts);
+      }
+      return samples;
+    }
+
+    function checkShapeCompleted(shapeKey) {
+      const samplePoints = getShapeSamplePoints(shapeKey);
+      if (placedItems.length === 0) return false;
+
+      // Gom tất cả điểm phủ của các vật liệu hiện có
+      const allItemPoints = [];
+      let nearItemsCount = 0;
+
+      placedItems.forEach(item => {
+        const pts = getItemCoveragePoints(item);
+        allItemPoints.push(...pts);
+        const isNear = pts.some(pt => samplePoints.some(sp => Math.hypot(pt.x - sp.x, pt.y - sp.y) <= 44));
+        if (isNear) nearItemsCount++;
+      });
+
+      // Cần ít nhất 3 vật liệu đặt quanh hình (tránh chỉ 1 vật liệu lớn che nhiều điểm)
+      if (nearItemsCount < 3) return false;
+
+      let coveredCount = 0;
+      samplePoints.forEach(sp => {
+        const covered = allItemPoints.some(ip => Math.hypot(ip.x - sp.x, ip.y - sp.y) <= 44);
+        if (covered) coveredCount++;
+      });
+
+      // Đạt >= 75% chu vi hình mẫu là ghi nhận hoàn thành (khuyến khích trẻ 4-5 tuổi)
+      return (coveredCount / samplePoints.length) >= 0.75;
+    }
+
+    function updateStarBadge(badgeId, earned) {
+      const svgEl = document.getElementById(badgeId);
+      if (!svgEl) return;
+      const path = svgEl.querySelector('path');
+      if (earned) {
+        svgEl.classList.add('earned');
+        path.setAttribute('fill', '#facc15');
+        path.setAttribute('stroke', '#ca8a04');
+      } else {
+        svgEl.classList.remove('earned');
+        path.setAttribute('fill', '#e2e8f0');
+        path.setAttribute('stroke', '#94a3b8');
+      }
+    }
+
+    function evaluateShapes(triggerCelebration = true) {
+      let newlyCompletedShape = null;
+
+      Object.keys(SHAPES_DEF).forEach(key => {
+        const def = SHAPES_DEF[key];
+        const isNowDone = checkShapeCompleted(key);
+        const guideGroup = document.getElementById(def.guideId);
+
+        if (isNowDone && !completedShapes[key]) {
+          completedShapes[key] = true;
+          newlyCompletedShape = def;
+        } else if (!isNowDone && completedShapes[key]) {
+          completedShapes[key] = false;
+        }
+
+        guideGroup.classList.toggle('completed', completedShapes[key]);
+        updateStarBadge(def.badgeId, completedShapes[key]);
+      });
+
+      if (newlyCompletedShape && triggerCelebration) {
+        celebrateShape(newlyCompletedShape);
+      }
+    }
+
+    function celebrateShape(shapeDef) {
+      sound.playApplauseAndSparkle();
+      const praiseText = 'Ôi! Bạn giỏi quá! Bạn đã tạo được một hình thật đẹp!';
+      setBunnySpeech(praiseText, true, true);
+
+      // Tính tâm hình để bắn pháo hoa ngôi sao trên sân khấu
+      let cx = 640, cy = 360;
+      if (shapeDef.cx) {
+        cx = 400 + shapeDef.cx;
+        cy = 85 + shapeDef.cy;
+      } else if (shapeDef.points) {
+        cx = 400 + 215;
+        cy = 85 + 410;
+      } else {
+        cx = 400 + shapeDef.x + shapeDef.w / 2;
+        cy = 85 + shapeDef.y + shapeDef.h / 2;
+      }
+      spawnSparkles(cx, cy, 26);
+    }
+
+    /**
+     * CÁC NÚT CHỨC NĂNG CHÍNH
+     */
+    // 1. Nút BẮT ĐẦU
+    document.getElementById('btn-start-game').addEventListener('click', () => {
+      sound.init();
+      sound.playApplauseAndSparkle();
+      document.getElementById('start-modal').classList.add('hidden');
+      setBunnySpeech('Chào bé yêu! Con hãy kéo hoa và cành cây vào các hình nét đứt, chạm vào hình để tự xoay nhé!', true, true);
+    });
+
+    // 2. Nút KIỂM TRA (Bạn thỏ nhận xét & động viên)
+    document.getElementById('btn-check').addEventListener('click', () => {
+      sound.playClick();
+      evaluateShapes(false);
+      const doneCount = Object.values(completedShapes).filter(Boolean).length;
+
+      if (doneCount === 4) {
+        sound.playApplauseAndSparkle();
+        spawnSparkles(760, 340, 35);
+        setBunnySpeech('Ôi! Bạn giỏi quá! Bạn đã tạo được tất cả các hình thật đẹp rồi!', true, true);
+      } else if (doneCount > 0 && placedItems.length > 0) {
+        // Nếu đã có hình hoàn thành nhưng bé bấm kiểm tra khi đang xếp dở hình khác
+        setBunnySpeech(`Con đã được ${doneCount} ngôi sao rồi! Con hãy thử thêm một chút nữa nhé!`, true, true);
+      } else {
+        setBunnySpeech('Con hãy thử thêm một chút nữa nhé!', false, true);
+      }
+    });
+
+    // 3. Nút LÀM LẠI
+    const resetModal = document.getElementById('reset-modal');
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      sound.playClick();
+      if (placedItems.length === 0) {
+        setBunnySpeech('Bảng đang sạch đẹp rồi, con hãy kéo nguyên vật liệu vào chơi nhé!', false, true);
+        return;
+      }
+      resetModal.classList.remove('hidden');
+    });
+
+    function performFullReset() {
+      placedItems.forEach(it => it.el.remove());
+      placedItems = [];
+      Object.keys(completedShapes).forEach(k => {
+        completedShapes[k] = false;
+        document.getElementById(SHAPES_DEF[k].guideId).classList.remove('completed');
+        updateStarBadge(SHAPES_DEF[k].badgeId, false);
+      });
+      resetModal.classList.add('hidden');
+      document.getElementById('finish-modal').classList.add('hidden');
+      sound.playPop(480);
+      setBunnySpeech('Chúng mình cùng bắt đầu sáng tạo bức tranh mới thật đẹp nào!', true, true);
+    }
+
+    document.getElementById('confirm-reset-yes').addEventListener('click', performFullReset);
+    document.getElementById('confirm-reset-no').addEventListener('click', () => {
+      sound.playClick();
+      resetModal.classList.add('hidden');
+    });
+
+    // 4. Nút HOÀN THÀNH (Tổng kết & Tuyên dương)
+    const finishModal = document.getElementById('finish-modal');
+    document.getElementById('btn-finish').addEventListener('click', () => {
+      evaluateShapes(false);
+      const doneCount = Object.values(completedShapes).filter(Boolean).length;
+      const totalItems = placedItems.length;
+
+      document.getElementById('stat-shapes').textContent = `${doneCount} / 4`;
+      document.getElementById('stat-stars').textContent = `${doneCount} ⭐`;
+      document.getElementById('stat-items').textContent = `${totalItems}`;
+
+      const praiseEl = document.getElementById('finish-praise');
+      const noteEl = document.getElementById('finish-note');
+
+      if (doneCount > 0) {
+        praiseEl.textContent = 'Ôi! Bạn giỏi quá! Bạn đã tạo được một hình thật đẹp!';
+        noteEl.textContent = `Bé đã hoàn thành xuất sắc ${doneCount} hình học và sáng tạo với ${totalItems} nguyên vật liệu thiên nhiên!`;
+      } else if (totalItems > 0) {
+        praiseEl.textContent = 'Bức tranh sáng tạo tự do của bé thật đáng yêu!';
+        noteEl.textContent = `Bé đã sử dụng ${totalItems} nguyên vật liệu thiên nhiên rất khéo léo. Con có thể thử xếp thêm các hình mẫu để nhận thêm ngôi sao nhé!`;
+      } else {
+        praiseEl.textContent = 'Bé hãy thử xếp những bông hoa và cành cây nhé!';
+        noteEl.textContent = 'Con hãy kéo nguyên vật liệu từ 3 chiếc giỏ bên trái sang bảng để tạo hình nha!';
+      }
+
+      finishModal.classList.remove('hidden');
+      sound.playApplauseAndSparkle();
+      spawnSparkles(640, 320, 36);
+      setBunnySpeech(praiseEl.textContent, true, true);
+    });
+
+    document.getElementById('btn-continue-play').addEventListener('click', () => {
+      sound.playClick();
+      finishModal.classList.add('hidden');
+    });
+
+    document.getElementById('btn-play-again').addEventListener('click', performFullReset);
+
+    // 5. Nút Âm thanh, Hướng dẫn & Chạm vào Bạn Thỏ
+    const btnSound = document.getElementById('btn-sound');
+    btnSound.addEventListener('click', () => {
+      sound.enabled = !sound.enabled;
+      btnSound.textContent = sound.enabled ? '🔊' : '🔇';
+      btnSound.classList.toggle('muted', !sound.enabled);
+      if (sound.enabled) {
+        sound.playClick();
+      } else if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    });
+
+    const helpModal = document.getElementById('help-modal');
+    document.getElementById('btn-help').addEventListener('click', () => {
+      sound.playClick();
+      helpModal.classList.remove('hidden');
+    });
+    document.getElementById('btn-close-help').addEventListener('click', () => {
+      sound.playClick();
+      helpModal.classList.add('hidden');
+    });
+
+    bunnyAvatarEl.addEventListener('click', () => {
+      sound.playPop(680);
+      setBunnySpeech(bunnyMessageEl.textContent, true, true);
+    });
+  </script>
+</body>
+</html>
